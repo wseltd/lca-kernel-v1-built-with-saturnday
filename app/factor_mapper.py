@@ -29,6 +29,8 @@ If region is None, we simply choose the first available record per material.
 from __future__ import annotations
 
 import csv
+import json
+from importlib import resources
 from pathlib import Path
 from typing import Dict, Any, Optional
 
@@ -113,3 +115,23 @@ def load_factors(region: Optional[str] = None) -> Dict[str, Dict[str, Any]]:
         result[material] = chosen
 
     return result
+
+
+def load_densities() -> Dict[str, Dict[str, Any]]:
+    """Load material densities from the package densities.json."""
+    densities_path = resources.files(__package__) / "densities.json"
+
+    with densities_path.open(encoding="utf-8") as f:
+        raw = json.load(f)
+
+    densities: Dict[str, Dict[str, Any]] = {}
+    for material, rec in raw.items():
+        if not material:
+            continue
+
+        densities[material] = {
+            "rho": float(rec["rho"]),
+            "source": str(rec["source"]),
+        }
+
+    return densities

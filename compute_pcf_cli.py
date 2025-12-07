@@ -124,7 +124,9 @@ def compute_pcf(
 
         if material not in densities:
             material = "Steel"
-        rho, rho_src = densities.get(material, (0.0, "unknown"))
+        density_entry = densities.get(material) or {"rho": 0.0, "source": "unknown"}
+        rho = density_entry.get("rho", 0.0)
+        rho_src = density_entry.get("source", "unknown")
 
         info = factors.get(material, {})
         factor = info.get("factor", 0.0)
