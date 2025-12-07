@@ -4,8 +4,12 @@
 Usage:
   python compute_pcf_cli.py <step_file> [--bom <bom_file>] [--units mm|cm|m|inch]
 
-The script mirrors the FastAPI endpoint logic in app/main.py but runs
-standalone and prints the resulting JSON to stdout.
+Geometry is always the quantitative backbone:
+- STEP + OCC gives volume_m3.
+- Densities and emission factors map material -> mass_geom -> CO2e.
+If a BOM CSV is provided, it is a semantic overlay:
+- It supplies per-part materials (and optionally measured mass_kg).
+- Geometry-derived mass remains the primary mass unless overridden explicitly.
 """
 
 import argparse
@@ -14,6 +18,7 @@ import os
 import sys
 import tempfile
 from datetime import datetime
+from typing import Optional
 
 from OCC.Core.STEPControl import STEPControl_Reader
 from OCC.Core.IFSelect import IFSelect_RetDone
@@ -21,11 +26,14 @@ from OCC.Core.BRepGProp import brepgprop_VolumeProperties
 from OCC.Core.GProp import GProp_GProps
 
 from app.factor_mapper import load_densities, load_factors
+from app.bom_mapper import load_bom, get_material, get_bom_mass
 
 
-def compute_pcf(step_path: str,
-                bom_path: str | None = None,
-                units: str = "mm") -> dict:
+def compute_pcf(
+    step_path: str,
+    bom_path: Optional[str] = None,
+    units: str = "mm",
+) -> dict:
     """Compute the product carbon footprint (PCF) for a STEP file.
 
     Parameters
@@ -33,7 +41,8 @@ def compute_pcf(step_path: str,
     step_path:
         Path to the STEP file.
     bom_path:
-        Optional BOM file (currently unused placeholder).
+        Optional BOM CSV. If provided, it supplies per-part materials and
+        optional measured mass_kg for QA. Geometry still drives volume.
     units:
         Length unit used in the STEP model. Allowed values are:
         'mm', 'cm', 'm', 'inch'. The raw volume returned by OCC
@@ -42,6 +51,13 @@ def compute_pcf(step_path: str,
     """
     densities = load_densities()
     factors = load_factors()
+
+    # Load BOM if provided
+    bom_used = False
+    any_bom_mass = False
+    if bom_path:
+        load_bom(bom_path)
+        bom_used = True
 
     # Copy STEP to a temporary file; OCC expects a filesystem path.
     tmp_path = os.path.join(
@@ -62,9 +78,6 @@ def compute_pcf(step_path: str,
     parts = []
     timestamp = datetime.utcnow().isoformat() + "Z"
 
-    # For now, default everything to Steel unless a BOM layer overrides this later.
-    material = "Steel"
-
     # Length-scale mapping to metres.
     length_scale_map = {
         "mm": 1e-3,
@@ -73,51 +86,84 @@ def compute_pcf(step_path: str,
         "inch": 0.0254,
     }
     if units not in length_scale_map:
-        raise ValueError(f"Unsupported units '{units}'. "
-                         f"Allowed: {list(length_scale_map.keys())}")
+        raise ValueError(
+            f"Unsupported units '{units}'. "
+            f"Allowed: {list(length_scale_map.keys())}"
+        )
     length_scale = length_scale_map[units]
 
     for idx in range(1, reader.NbRootsForTransfer() + 1):
+        part_id = str(idx)
         shape = reader.Shape(idx)
         props = GProp_GProps()
         brepgprop_VolumeProperties(shape, props)
 
-        # OCC gives volume in model native units (length^3).
-        # Convert to m^3 using the chosen length scale.
+        # STEP geometry -> volume in m³
         vol_native = props.Mass()
-        vol = vol_native * (length_scale ** 3)
+        volume_m3 = vol_native * (length_scale ** 3)
 
+        # Material from BOM if available, otherwise default Steel
+        bom_mat = get_material(part_id)
+        material = bom_mat if bom_mat else "Steel"
+
+        # Densities and emission factors
+        if material not in densities:
+            # Fallback to steel if unknown material
+            material = "Steel"
         rho, rho_src = densities.get(material, (0.0, "unknown"))
-        mass = vol * rho
 
         info = factors.get(material, {})
         factor = info.get("factor", 0.0)
         unit = info.get("unit", "kgCO2e/kg")
         ds = info.get("dataset", "")
         ver = info.get("version", "")
+        src_url = info.get("source_url", "")
         dataset_src = f"{ds} v{ver}" if ds and ver else ds
-        co2e = mass * factor
+
+        # Geometry-derived mass
+        mass_geom = volume_m3 * rho
+
+        # BOM mass, if provided
+        mass_bom = get_bom_mass(part_id)
+        mass_rel_diff = None
+        if mass_bom is not None:
+            any_bom_mass = True
+            if mass_bom != 0.0:
+                mass_rel_diff = (mass_geom - mass_bom) / mass_bom
+
+        # Use geometry mass as primary
+        co2e = mass_geom * factor
 
         part = {
-            "part_number": str(idx),
+            "part_number": part_id,
             "part_name": None,
             "material": material,
-            "volume_m3": vol,
-            "mass_kg": mass,
+            "volume_m3": volume_m3,
+            "mass_kg": mass_geom,
+            "mass_bom_kg": mass_bom,
+            "mass_relative_difference": mass_rel_diff,
             "emission_factor": factor,
             "emission_factor_unit": unit,
             "emission_factor_source": dataset_src,
             "total_co2e_kg": co2e,
             "circularity_index": None,
+            "data_source": {
+                "factor_dataset": ds,
+                "factor_version": ver,
+                "factor_unit": unit,
+                "factor_source_url": src_url,
+            },
             "provenance": {
                 "cad_file": os.path.basename(step_path),
-                "part_id": str(idx),
-                "volume_m3": vol,
+                "part_id": part_id,
+                "volume_m3": volume_m3,
                 "density_kg_m3": rho,
                 "density_source": rho_src,
                 "emission_factor": factor,
                 "emission_factor_unit": unit,
                 "emission_factor_source": dataset_src,
+                "bom_material": bom_mat,
+                "bom_mass_kg": mass_bom,
                 "calculation_date": timestamp,
                 "manual_override": None,
             },
@@ -131,12 +177,17 @@ def compute_pcf(step_path: str,
         "software_version": "LCA-Kernel CLI",
         "timestamp_utc": timestamp,
         "length_unit": units,
+        "bom_used": bom_used,
+        "bom_file": os.path.basename(bom_path) if bom_path else None,
+        "bom_mass_used_for_qa": any_bom_mass,
     }
 
     result = {
         "legal_notice": (
             "Indicative only. Audit against ISO 14044/67 required for "
-            "regulatory filings."
+            "regulatory filings. This is a partial cradle-to-gate CFP "
+            "based on geometry-derived mass and material emission factors; "
+            "manufacturing energy, use-phase, and end-of-life are excluded."
         ),
         "calculation_context": calculation_context,
         "parts": parts,
@@ -150,7 +201,9 @@ def main():
     parser = argparse.ArgumentParser(description="Compute PCF from a STEP file.")
     parser.add_argument("step_path", help="Path to the STEP file")
     parser.add_argument(
-        "--bom", dest="bom_path", help="Optional BOM file (currently unused)"
+        "--bom",
+        dest="bom_path",
+        help="Optional BOM CSV (columns: part_id, material, [mass_kg])",
     )
     parser.add_argument(
         "--units",
@@ -178,4 +231,5 @@ if __name__ == "__main__":
 #   python compute_pcf_cli.py model.step --units cm
 #   python compute_pcf_cli.py model.step --units m
 #   python compute_pcf_cli.py model.step --units inch
+#   python compute_pcf_cli.py model.step --bom bom.csv --units mm
 # ---------------------------------------------------------------------------
