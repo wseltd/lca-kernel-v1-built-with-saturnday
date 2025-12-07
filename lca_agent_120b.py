@@ -97,10 +97,10 @@ def _compute_uncertainty(
         uncertainty_type = "sigma"
         factor_sigma = sigma
 
-    Else:
-        co2e_low  = co2e * 0.7
-        co2e_high = co2e * 1.3
-        uncertainty_type = "default_30pct"
+    Else (no sigma in dataset):
+        co2e_low  = co2e * 0.85
+        co2e_high = co2e * 1.15
+        uncertainty_type = "default_15pct"
         factor_sigma = None
     """
     co2e = mass_kg * factor
@@ -113,9 +113,9 @@ def _compute_uncertainty(
         uncertainty_type = "sigma"
         factor_sigma = sigma
     else:
-        co2e_low = co2e * 0.7
-        co2e_high = co2e * 1.3
-        uncertainty_type = "default_30pct"
+        co2e_low = co2e * 0.85
+        co2e_high = co2e * 1.15
+        uncertainty_type = "default_15pct"
         factor_sigma = None
 
     return {
