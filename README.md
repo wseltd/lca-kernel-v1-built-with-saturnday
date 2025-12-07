@@ -58,6 +58,19 @@ conda activate lca-v2
 pip install -r requirements.txt
 ```
 
+## Running via Docker
+
+Build and run the container:
+```bash
+docker build -t lca-kernel .
+docker run -p 8000:8000 lca-kernel
+```
+
+Or use the provided compose file:
+```bash
+docker compose up
+```
+
 ## Usage
 
 - Run the FastAPI service with uvicorn:
