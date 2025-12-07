@@ -34,32 +34,16 @@ def compute_pcf(
     bom_path: Optional[str] = None,
     units: str = "mm",
 ) -> dict:
-    """Compute the product carbon footprint (PCF) for a STEP file.
-
-    Parameters
-    ----------
-    step_path:
-        Path to the STEP file.
-    bom_path:
-        Optional BOM CSV. If provided, it supplies per-part materials and
-        optional measured mass_kg for QA. Geometry still drives volume.
-    units:
-        Length unit used in the STEP model. Allowed values are:
-        'mm', 'cm', 'm', 'inch'. The raw volume returned by OCC
-        (in the model's native cubic units) is converted to cubic
-        metres using a length scale factor.
-    """
+    """Compute the product carbon footprint (PCF) for a STEP file."""
     densities = load_densities()
     factors = load_factors()
 
-    # Load BOM if provided
     bom_used = False
     any_bom_mass = False
     if bom_path:
         load_bom(bom_path)
         bom_used = True
 
-    # Copy STEP to a temporary file; OCC expects a filesystem path.
     tmp_path = os.path.join(
         tempfile.gettempdir(),
         f"{os.path.basename(step_path)}_{os.getpid()}.step",
@@ -67,7 +51,6 @@ def compute_pcf(
     with open(step_path, "rb") as src, open(tmp_path, "wb") as dst:
         dst.write(src.read())
 
-    # Read STEP file.
     reader = STEPControl_Reader()
     status = reader.ReadFile(tmp_path)
     if status != IFSelect_RetDone:
@@ -78,7 +61,6 @@ def compute_pcf(
     parts = []
     timestamp = datetime.utcnow().isoformat() + "Z"
 
-    # Length-scale mapping to metres.
     length_scale_map = {
         "mm": 1e-3,
         "cm": 1e-2,
@@ -92,23 +74,20 @@ def compute_pcf(
         )
     length_scale = length_scale_map[units]
 
+    dataset_src = ""
     for idx in range(1, reader.NbRootsForTransfer() + 1):
         part_id = str(idx)
         shape = reader.Shape(idx)
         props = GProp_GProps()
         brepgprop_VolumeProperties(shape, props)
 
-        # STEP geometry -> volume in m³
         vol_native = props.Mass()
         volume_m3 = vol_native * (length_scale ** 3)
 
-        # Material from BOM if available, otherwise default Steel
         bom_mat = get_material(part_id)
         material = bom_mat if bom_mat else "Steel"
 
-        # Densities and emission factors
         if material not in densities:
-            # Fallback to steel if unknown material
             material = "Steel"
         rho, rho_src = densities.get(material, (0.0, "unknown"))
 
@@ -120,18 +99,17 @@ def compute_pcf(
         src_url = info.get("source_url", "")
         dataset_src = f"{ds} v{ver}" if ds and ver else ds
 
-        # Geometry-derived mass
         mass_geom = volume_m3 * rho
 
-        # BOM mass, if provided
         mass_bom = get_bom_mass(part_id)
         mass_rel_diff = None
+        any_bom_mass_here = False
         if mass_bom is not None:
             any_bom_mass = True
+            any_bom_mass_here = True
             if mass_bom != 0.0:
                 mass_rel_diff = (mass_geom - mass_bom) / mass_bom
 
-        # Use geometry mass as primary
         co2e = mass_geom * factor
 
         part = {
@@ -152,6 +130,7 @@ def compute_pcf(
                 "factor_version": ver,
                 "factor_unit": unit,
                 "factor_source_url": src_url,
+                "bom_mass_present": any_bom_mass_here,
             },
             "provenance": {
                 "cad_file": os.path.basename(step_path),
@@ -180,6 +159,18 @@ def compute_pcf(
         "bom_used": bom_used,
         "bom_file": os.path.basename(bom_path) if bom_path else None,
         "bom_mass_used_for_qa": any_bom_mass,
+        "system_boundary": "cradle-to-gate, embodied material only",
+        "scope_description": (
+            "Geometry-derived part volumes and masses combined with material "
+            "emission factors. Manufacturing energy, assembly, transport, "
+            "use-phase and end-of-life are currently excluded."
+        ),
+        "data_quality_notes": (
+            "Densities and emission factors are generic; BOM materials and "
+            "masses are optional. Geometry is assumed to represent solid "
+            "material; results are indicative and should be validated before "
+            "regulatory or contractual use."
+        ),
     }
 
     result = {
