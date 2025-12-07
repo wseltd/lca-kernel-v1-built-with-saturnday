@@ -7,7 +7,7 @@ Workflow:
 - Send the description to 120B and ask it to extract structured items:
   [{label, material, mass_kg}]
 - Use app.factor_mapper.load_factors(region=...) to map material -> emission factor.
-- Compute per-item and total CO2e and print a JSON result.
+- Compute per-item and total CO2e and uncertainty bands, and print a JSON result.
 
 Requires:
 - 120B vLLM server running at http://localhost:8000/v1
@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from openai import OpenAI
 from app.factor_mapper import load_factors
@@ -83,18 +83,66 @@ def call_120b(description: str) -> Dict[str, Any]:
     return data
 
 
+def _compute_uncertainty(
+    mass_kg: float,
+    factor: float,
+    sigma: Optional[float],
+) -> Dict[str, Any]:
+    """
+    Compute uncertainty bands for a given mass and emission factor.
+
+    If sigma is provided:
+        co2e_low  = mass * max(factor - sigma, 0)
+        co2e_high = mass * (factor + sigma)
+        uncertainty_type = "sigma"
+        factor_sigma = sigma
+
+    Else:
+        co2e_low  = co2e * 0.7
+        co2e_high = co2e * 1.3
+        uncertainty_type = "default_30pct"
+        factor_sigma = None
+    """
+    co2e = mass_kg * factor
+
+    if sigma is not None:
+        low_factor = max(factor - sigma, 0.0)
+        high_factor = factor + sigma
+        co2e_low = mass_kg * low_factor
+        co2e_high = mass_kg * high_factor
+        uncertainty_type = "sigma"
+        factor_sigma = sigma
+    else:
+        co2e_low = co2e * 0.7
+        co2e_high = co2e * 1.3
+        uncertainty_type = "default_30pct"
+        factor_sigma = None
+
+    return {
+        "co2e": co2e,
+        "co2e_low": co2e_low,
+        "co2e_high": co2e_high,
+        "uncertainty_type": uncertainty_type,
+        "factor_sigma": factor_sigma,
+        "factor_age_years": 0,
+    }
+
+
 def compute_impact(
     items: List[Dict[str, Any]],
     region: str | None = None,
 ) -> Dict[str, Any]:
     """
-    Use LCA-Kernel's factor tables to compute CO2e for each item and in total.
+    Use LCA-Kernel's factor tables to compute CO2e and uncertainty
+    for each item and in total.
 
     region: optional region code, e.g. "US", "UK", "EU".
     """
     factors = load_factors(region=region)
     out_items: List[Dict[str, Any]] = []
     total_co2e = 0.0
+    total_co2e_low = 0.0
+    total_co2e_high = 0.0
 
     for item in items:
         label = str(item.get("label", "")).strip()
@@ -111,6 +159,11 @@ def compute_impact(
             "emission_factor_version": None,
             "emission_factor_region": None,
             "total_co2e_kg": None,
+            "co2e_low": None,
+            "co2e_high": None,
+            "uncertainty_type": None,
+            "factor_sigma": None,
+            "factor_age_years": None,
             "status": None,
         }
 
@@ -138,23 +191,41 @@ def compute_impact(
         dataset = factor_rec.get("dataset", "")
         version = factor_rec.get("version", "")
         factor_region = factor_rec.get("region", "")
+        sigma = factor_rec.get("sigma", None)
 
-        co2e = float(mass_kg) * float(factor_val)
-        total_co2e += co2e
+        if sigma is not None and not isinstance(sigma, (int, float)):
+            sigma = None
 
-        result_item["emission_factor"] = factor_val
-        result_item["emission_factor_unit"] = unit
-        result_item["emission_factor_dataset"] = dataset
-        result_item["emission_factor_version"] = version
-        result_item["emission_factor_region"] = factor_region
-        result_item["total_co2e_kg"] = co2e
-        result_item["status"] = "ok"
+        u = _compute_uncertainty(float(mass_kg), float(factor_val), sigma)
+
+        total_co2e += u["co2e"]
+        total_co2e_low += u["co2e_low"]
+        total_co2e_high += u["co2e_high"]
+
+        result_item.update(
+            {
+                "emission_factor": factor_val,
+                "emission_factor_unit": unit,
+                "emission_factor_dataset": dataset,
+                "emission_factor_version": version,
+                "emission_factor_region": factor_region,
+                "total_co2e_kg": u["co2e"],
+                "co2e_low": u["co2e_low"],
+                "co2e_high": u["co2e_high"],
+                "uncertainty_type": u["uncertainty_type"],
+                "factor_sigma": u["factor_sigma"],
+                "factor_age_years": u["factor_age_years"],
+                "status": "ok",
+            }
+        )
 
         out_items.append(result_item)
 
     return {
         "items": out_items,
         "total_co2e_kg": total_co2e,
+        "total_co2e_low": total_co2e_low,
+        "total_co2e_high": total_co2e_high,
     }
 
 
