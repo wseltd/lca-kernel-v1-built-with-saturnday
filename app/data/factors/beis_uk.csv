@@ -1,0 +1,3 @@
+material,factor,unit,dataset,version,region,source_url
+Steel,1.90,kgCO2e/kg,BEIS/DEFRA,2024,UK,https://example.org/beis_2024_steel
+Aluminium,9.00,kgCO2e/kg,BEIS/DEFRA,2024,UK,https://example.org/beis_2024_aluminium

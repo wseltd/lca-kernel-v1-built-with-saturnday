@@ -1,0 +1,3 @@
+material,factor,unit,dataset,version,region,source_url
+Steel,2.00,kgCO2e/kg,EU Generic,2024,EU,https://example.org/eu_2024_steel
+Aluminium,9.50,kgCO2e/kg,EU Generic,2024,EU,https://example.org/eu_2024_aluminium

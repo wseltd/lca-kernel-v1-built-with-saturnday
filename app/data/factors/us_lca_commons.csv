@@ -1,0 +1,3 @@
+material,factor,unit,dataset,version,region,source_url
+Steel,1.85,kgCO2e/kg,US LCA Commons,2025.1,US,https://example.org/us_lca_commons_steel
+Aluminium,8.50,kgCO2e/kg,US LCA Commons,2025.1,US,https://example.org/us_lca_commons_aluminium
