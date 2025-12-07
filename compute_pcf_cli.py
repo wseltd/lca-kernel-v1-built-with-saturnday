@@ -20,10 +20,15 @@ import tempfile
 from datetime import datetime
 from typing import Optional
 
-from OCC.Core.STEPControl import STEPControl_Reader
-from OCC.Core.IFSelect import IFSelect_RetDone
-from OCC.Core.BRepGProp import brepgprop_VolumeProperties
-from OCC.Core.GProp import GProp_GProps
+try:
+    from OCC.Core.STEPControl import STEPControl_Reader
+    from OCC.Core.IFSelect import IFSelect_RetDone
+    from OCC.Core.BRepGProp import brepgprop_VolumeProperties
+    from OCC.Core.GProp import GProp_GProps
+
+    _occ_available = True
+except ImportError:
+    _occ_available = False
 
 from app.factor_mapper import load_densities, load_factors
 from app.bom_mapper import load_bom, get_material, get_bom_mass
@@ -35,6 +40,37 @@ def compute_pcf(
     units: str = "mm",
 ) -> dict:
     """Compute the product carbon footprint (PCF) for a STEP file."""
+    timestamp = datetime.utcnow().isoformat() + "Z"
+
+    if not _occ_available:
+        calculation_context = {
+            "iso_standard": "ISO 14067:2018",
+            "software_version": "LCA-Kernel CLI",
+            "timestamp_utc": timestamp,
+            "length_unit": units,
+            "bom_used": bool(bom_path),
+            "bom_file": os.path.basename(bom_path) if bom_path else None,
+            "bom_mass_used_for_qa": False,
+            "system_boundary": (
+                "Geometry processing unavailable; pythonOCC is not installed."
+            ),
+            "data_quality_notes": (
+                "Install pythonOCC to enable STEP parsing and geometry-derived "
+                "PCF calculation. Returning empty parts list."
+            ),
+            "geometry_processing": "unavailable",
+            "factor_dataset": "",
+            "density_table_version": "densities.json",
+        }
+        return {
+            "legal_notice": (
+                "Geometry processing unavailable because pythonOCC is not "
+                "installed; no carbon footprint calculation was performed."
+            ),
+            "calculation_context": calculation_context,
+            "parts": [],
+        }
+
     densities = load_densities()
     factors = load_factors()
 
@@ -59,7 +95,6 @@ def compute_pcf(
 
     reader.TransferRoots()
     parts = []
-    timestamp = datetime.utcnow().isoformat() + "Z"
 
     length_scale_map = {
         "mm": 1e-3,

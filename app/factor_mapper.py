@@ -1,9 +1,9 @@
 import json
 import csv
-import glob
+from importlib import resources
 from pathlib import Path
-from pydantic import BaseModel, ValidationError
 from typing import Dict, Tuple
+from pydantic import BaseModel, ValidationError
 
 # Pydantic model for densities
 class DensityEntry(BaseModel):
@@ -13,8 +13,22 @@ class DensityEntry(BaseModel):
 # Required columns for factor CSVs
 REQUIRED_FACTOR_FIELDS = {"material", "factor", "unit", "dataset", "version", "source_url"}
 
-def load_densities(path: Path = Path(__file__).parent.parent / "data" / "densities.json") -> Dict[str, Tuple[float, str]]:
-    raw = json.loads(path.read_text())
+def _resolve_data_dir():
+    package_root = resources.files("app")
+    data_dir = package_root / "data"
+    if data_dir.is_dir():
+        return data_dir
+    fallback_dir = package_root.joinpath("..").joinpath("data")
+    if fallback_dir.is_dir():
+        return fallback_dir
+    return data_dir
+
+def load_densities(path: Path | None = None) -> Dict[str, Tuple[float, str]]:
+    if path:
+        data_path = path
+    else:
+        data_path = _resolve_data_dir() / "densities.json"
+    raw = json.loads(data_path.read_text())
     validated: Dict[str, DensityEntry] = {}
     for mat, entry in raw.items():
         try:
@@ -23,9 +37,17 @@ def load_densities(path: Path = Path(__file__).parent.parent / "data" / "densiti
             raise ValueError(f"Invalid density entry for '{mat}': {e}")
     return {mat: (d.rho, d.source) for mat, d in validated.items()}
 
-def load_factors(folder: Path = Path(__file__).parent.parent / "data" / "factors") -> Dict[str, Dict]:
+def load_factors(folder: Path | None = None) -> Dict[str, Dict]:
+    if folder:
+        factor_dir = folder
+    else:
+        factor_dir = _resolve_data_dir() / "factors"
     table: Dict[str, Dict] = {}
-    for fp in folder.glob("*.csv"):
+    if not factor_dir.is_dir():
+        return table
+    for fp in factor_dir.iterdir():
+        if not fp.is_file() or not fp.name.endswith(".csv"):
+            continue
         with fp.open() as f:
             reader = csv.DictReader(f)
             missing = REQUIRED_FACTOR_FIELDS - set(reader.fieldnames or [])
