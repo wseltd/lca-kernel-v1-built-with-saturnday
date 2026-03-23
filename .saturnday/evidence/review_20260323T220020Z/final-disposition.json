@@ -1,0 +1,22 @@
+{
+  "disposition": "FAIL",
+  "reasons": [
+    {
+      "check": "dead_code",
+      "status": "FAIL",
+      "severity": "error",
+      "finding_count": 1
+    },
+    {
+      "check": "python_version_compat",
+      "status": "FAIL",
+      "severity": "error",
+      "finding_count": 1
+    }
+  ],
+  "check_count": 47,
+  "pass_count": 45,
+  "fail_count": 2,
+  "warn_count": 0,
+  "skip_count": 0
+}

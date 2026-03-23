@@ -1,0 +1,20 @@
+{
+  "name": "license",
+  "status": "FAIL",
+  "severity": "error",
+  "findings": [
+    {
+      "file": "LICENSE",
+      "line": 0,
+      "kind": "missing_license",
+      "detail": "No LICENSE file found. Every project must include a license."
+    }
+  ],
+  "files_checked": [],
+  "elapsed_s": 0.0,
+  "error": null,
+  "rule_id": null,
+  "confidence": "high",
+  "cwe": null,
+  "owasp": null
+}

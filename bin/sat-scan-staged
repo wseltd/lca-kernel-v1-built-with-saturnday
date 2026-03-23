@@ -1,0 +1,3 @@
+#!/bin/sh
+# Saturnday: check staged changes before commit
+saturnday governance --repo . --staged

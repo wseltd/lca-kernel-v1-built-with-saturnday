@@ -1,0 +1,47 @@
+{
+  "fixed": 3,
+  "partial": 0,
+  "failed": 1,
+  "stopped_early": false,
+  "stop_reason": "",
+  "tickets": [
+    {
+      "ticket_id": "REPAIR-001",
+      "status": "fixed",
+      "findings_before": 1,
+      "findings_after": 0,
+      "findings_resolved": [
+        "missing_license"
+      ],
+      "error": null
+    },
+    {
+      "ticket_id": "REPAIR-002",
+      "status": "fixed",
+      "findings_before": 2,
+      "findings_after": 0,
+      "findings_resolved": [
+        "readme_missing_section"
+      ],
+      "error": null
+    },
+    {
+      "ticket_id": "REPAIR-003",
+      "status": "failed",
+      "findings_before": 1,
+      "findings_after": 1,
+      "findings_resolved": [],
+      "error": null
+    },
+    {
+      "ticket_id": "REPAIR-004",
+      "status": "fixed",
+      "findings_before": 1,
+      "findings_after": 0,
+      "findings_resolved": [
+        "python_version_compat"
+      ],
+      "error": null
+    }
+  ]
+}

@@ -37,7 +37,11 @@ def call_120b(description: str) -> Dict[str, Any]:
           "material": "Steel",
           "mass_kg": 10.0
         },
-        ...
+        {
+          "label": "aluminium housing",
+          "material": "Aluminium",
+          "mass_kg": 2.5
+        }
       ]
     }
     """

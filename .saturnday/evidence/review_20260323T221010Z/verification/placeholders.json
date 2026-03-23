@@ -1,0 +1,19 @@
+{
+  "name": "placeholders",
+  "status": "FAIL",
+  "severity": "warning",
+  "findings": [
+    {
+      "file": "build/lib/lca_agent_120b.py",
+      "line": 40,
+      "pattern": "        ..."
+    }
+  ],
+  "files_checked": [],
+  "elapsed_s": 0.0,
+  "error": null,
+  "rule_id": null,
+  "confidence": "high",
+  "cwe": null,
+  "owasp": null
+}

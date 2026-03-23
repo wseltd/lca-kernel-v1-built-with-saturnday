@@ -1,0 +1,17 @@
+README.md
+compute_pcf_cli.py
+lca_agent_120b.py
+pyproject.toml
+app/__init__.py
+app/bom_mapper.py
+app/factor_mapper.py
+app/main.py
+app/data/factors/beis_uk.csv
+app/data/factors/eu_2024.csv
+app/data/factors/us_lca_commons.csv
+lca_kernel.egg-info/PKG-INFO
+lca_kernel.egg-info/SOURCES.txt
+lca_kernel.egg-info/dependency_links.txt
+lca_kernel.egg-info/entry_points.txt
+lca_kernel.egg-info/requires.txt
+lca_kernel.egg-info/top_level.txt

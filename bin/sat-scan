@@ -1,0 +1,3 @@
+#!/bin/sh
+# Saturnday: full governance scan
+saturnday governance --repo . --full

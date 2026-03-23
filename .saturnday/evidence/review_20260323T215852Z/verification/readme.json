@@ -1,0 +1,26 @@
+{
+  "name": "readme",
+  "status": "FAIL",
+  "severity": "error",
+  "findings": [
+    {
+      "file": "README.md",
+      "line": 0,
+      "kind": "readme_missing_section",
+      "detail": "README.md is missing required section: Trade-Offs"
+    },
+    {
+      "file": "README.md",
+      "line": 0,
+      "kind": "readme_missing_section",
+      "detail": "README.md is missing required section: Non-Goals"
+    }
+  ],
+  "files_checked": [],
+  "elapsed_s": 0.0,
+  "error": null,
+  "rule_id": null,
+  "confidence": "high",
+  "cwe": null,
+  "owasp": null
+}

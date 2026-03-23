@@ -1,0 +1,124 @@
+diff --git a/LICENSE b/LICENSE
+new file mode 100644
+index 0000000..3c4702c
+--- /dev/null
++++ b/LICENSE
+@@ -0,0 +1,21 @@
++MIT License
++
++Copyright (c) 2026 Onur Aydogan
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
+diff --git a/app/factor_mapper.py b/app/factor_mapper.py
+index 5d31f19..72ad5d5 100644
+--- a/app/factor_mapper.py
++++ b/app/factor_mapper.py
+@@ -29,8 +29,6 @@ If region is None, we simply choose the first available record per material.
+ from __future__ import annotations
+ 
+ import csv
+-import json
+-from importlib import resources
+ from pathlib import Path
+ from typing import Dict, Any, Optional
+ 
+@@ -115,23 +113,3 @@ def load_factors(region: Optional[str] = None) -> Dict[str, Dict[str, Any]]:
+         result[material] = chosen
+ 
+     return result
+-
+-
+-def load_densities() -> Dict[str, Dict[str, Any]]:
+-    """Load material densities from the package densities.json."""
+-    densities_path = resources.files(__package__) / "densities.json"
+-
+-    with densities_path.open(encoding="utf-8") as f:
+-        raw = json.load(f)
+-
+-    densities: Dict[str, Dict[str, Any]] = {}
+-    for material, rec in raw.items():
+-        if not material:
+-            continue
+-
+-        densities[material] = {
+-            "rho": float(rec["rho"]),
+-            "source": str(rec["source"]),
+-        }
+-
+-    return densities
+diff --git a/app/main.py b/app/main.py
+index 38d4bb4..b9c3690 100644
+--- a/app/main.py
++++ b/app/main.py
+@@ -6,11 +6,6 @@ from typing import Optional
+ from fastapi import FastAPI, UploadFile, File, Form
+ from fastapi.responses import JSONResponse
+ 
+-from OCC.Core.STEPControl import STEPControl_Reader
+-from OCC.Core.IFSelect import IFSelect_RetDone
+-from OCC.Core.BRepGProp import brepgprop_VolumeProperties
+-from OCC.Core.GProp import GProp_GProps
+-
+ from .factor_mapper import load_densities, load_factors
+ from .bom_mapper import load_bom, get_material, get_bom_mass
+ 
+@@ -35,6 +30,17 @@ def compute_pcf_from_paths(
+     Geometry is the quantitative backbone: STEP -> volume_m3.
+     BOM, if provided, is a semantic and QA overlay (materials, optional masses).
+     """
++    try:
++        from OCC.Core.STEPControl import STEPControl_Reader
++        from OCC.Core.IFSelect import IFSelect_RetDone
++        from OCC.Core.BRepGProp import brepgprop_VolumeProperties
++        from OCC.Core.GProp import GProp_GProps
++    except ImportError as exc:
++        raise ImportError(
++            "pythonocc-core is required for STEP geometry processing. "
++            "Install it with: pip install lca-kernel[cad]"
++        ) from exc
++
+     densities = load_densities()
+     factors = load_factors()
+ 
+@@ -85,9 +91,7 @@ def compute_pcf_from_paths(
+         # Densities and emission factors.
+         if material not in densities:
+             material = "Steel"
+-        density_entry = densities.get(material) or {"rho": 0.0, "source": "unknown"}
+-        rho = density_entry.get("rho", 0.0)
+-        rho_src = density_entry.get("source", "unknown")
++        rho, rho_src = densities.get(material, (0.0, "unknown"))
+ 
+         info = factors.get(material, {})
+         factor = info.get("factor", 0.0)
+diff --git a/compute_pcf_cli.py b/compute_pcf_cli.py
+index 674ac1b..fff05ce 100755
+--- a/compute_pcf_cli.py
++++ b/compute_pcf_cli.py
+@@ -124,9 +124,7 @@ def compute_pcf(
+ 
+         if material not in densities:
+             material = "Steel"
+-        density_entry = densities.get(material) or {"rho": 0.0, "source": "unknown"}
+-        rho = density_entry.get("rho", 0.0)
+-        rho_src = density_entry.get("source", "unknown")
++        rho, rho_src = densities.get(material, (0.0, "unknown"))
+ 
+         info = factors.get(material, {})
+         factor = info.get("factor", 0.0)

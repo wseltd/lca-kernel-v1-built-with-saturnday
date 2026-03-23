@@ -1,0 +1,21 @@
+{
+  "name": "python_version_compat",
+  "status": "FAIL",
+  "severity": "error",
+  "findings": [
+    {
+      "file": "bbox_step.py",
+      "line": 33,
+      "kind": "python_version_compat",
+      "detail": "Uses list[str] syntax without 'from __future__ import annotations'. This requires Python 3.10+. Add the future import for 3.9 compatibility.",
+      "remediation": "Add 'from __future__ import annotations' at the top of the file, or replace list[str] with typing.List[str] etc. for older Python support."
+    }
+  ],
+  "files_checked": [],
+  "elapsed_s": 0.0,
+  "error": null,
+  "rule_id": null,
+  "confidence": "high",
+  "cwe": null,
+  "owasp": null
+}

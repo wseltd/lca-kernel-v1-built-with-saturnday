@@ -1,0 +1,38 @@
+{
+  "name": "code_quality",
+  "status": "FAIL",
+  "severity": "warning",
+  "findings": [
+    {
+      "file": "build/lib/app/main.py",
+      "line": 186,
+      "kind": "missing_type_hint",
+      "detail": "Function 'pcf_endpoint' missing return type annotation"
+    },
+    {
+      "file": "build/lib/app/main.py",
+      "line": 54,
+      "kind": "deprecated_utcnow",
+      "detail": "datetime.utcnow() is deprecated, use datetime.now(tz=timezone.utc)"
+    },
+    {
+      "file": "build/lib/compute_pcf_cli.py",
+      "line": 226,
+      "kind": "missing_type_hint",
+      "detail": "Function 'main' missing return type annotation"
+    },
+    {
+      "file": "build/lib/compute_pcf_cli.py",
+      "line": 43,
+      "kind": "deprecated_utcnow",
+      "detail": "datetime.utcnow() is deprecated, use datetime.now(tz=timezone.utc)"
+    }
+  ],
+  "files_checked": [],
+  "elapsed_s": 0.0,
+  "error": null,
+  "rule_id": null,
+  "confidence": "high",
+  "cwe": null,
+  "owasp": null
+}

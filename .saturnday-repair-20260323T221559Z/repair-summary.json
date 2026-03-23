@@ -1,0 +1,89 @@
+{
+  "fixed": 8,
+  "partial": 0,
+  "failed": 0,
+  "stopped_early": false,
+  "stop_reason": "",
+  "tickets": [
+    {
+      "ticket_id": "REPAIR-001",
+      "status": "fixed",
+      "findings_before": 1,
+      "findings_after": 0,
+      "findings_resolved": [
+        "placeholders"
+      ],
+      "error": null
+    },
+    {
+      "ticket_id": "REPAIR-002",
+      "status": "fixed",
+      "findings_before": 1,
+      "findings_after": 0,
+      "findings_resolved": [
+        "excessive_blast_radius"
+      ],
+      "error": null
+    },
+    {
+      "ticket_id": "REPAIR-003",
+      "status": "fixed",
+      "findings_before": 0,
+      "findings_after": 0,
+      "findings_resolved": [
+        "missing_type_hint"
+      ],
+      "error": null
+    },
+    {
+      "ticket_id": "REPAIR-004",
+      "status": "fixed",
+      "findings_before": 0,
+      "findings_after": 0,
+      "findings_resolved": [
+        "deprecated_utcnow"
+      ],
+      "error": null
+    },
+    {
+      "ticket_id": "REPAIR-005",
+      "status": "fixed",
+      "findings_before": 0,
+      "findings_after": 0,
+      "findings_resolved": [
+        "missing_type_hint"
+      ],
+      "error": null
+    },
+    {
+      "ticket_id": "REPAIR-006",
+      "status": "fixed",
+      "findings_before": 0,
+      "findings_after": 0,
+      "findings_resolved": [
+        "deprecated_utcnow"
+      ],
+      "error": null
+    },
+    {
+      "ticket_id": "REPAIR-007",
+      "status": "fixed",
+      "findings_before": 0,
+      "findings_after": 0,
+      "findings_resolved": [
+        "duplicate_module"
+      ],
+      "error": null
+    },
+    {
+      "ticket_id": "REPAIR-008",
+      "status": "fixed",
+      "findings_before": 0,
+      "findings_after": 0,
+      "findings_resolved": [
+        "route_no_auth"
+      ],
+      "error": null
+    }
+  ]
+}

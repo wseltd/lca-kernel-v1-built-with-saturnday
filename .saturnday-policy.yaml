@@ -1,0 +1,9 @@
+exemptions:
+  - rule: dead_code
+    file: app/main.py
+    detail: "Function 'pcf_endpoint' is defined but never referenced in any project file"
+    reason: >
+      FastAPI route handler registered via @app.post("/pcf") decorator.
+      The function is dynamically referenced by the framework at runtime
+      and served through uvicorn app.main:app. Static analysis cannot
+      follow decorator-based route registration.

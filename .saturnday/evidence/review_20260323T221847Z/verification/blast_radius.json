@@ -1,0 +1,20 @@
+{
+  "name": "blast_radius",
+  "status": "FAIL",
+  "severity": "error",
+  "findings": [
+    {
+      "file": ".",
+      "line": 0,
+      "kind": "excessive_blast_radius",
+      "detail": "12 Python files changed out of 8 total (150% of repo). This heuristic catches full rewrites disguised as small changes. Review whether a smaller, incremental edit would suffice."
+    }
+  ],
+  "files_checked": [],
+  "elapsed_s": 0.0,
+  "error": null,
+  "rule_id": null,
+  "confidence": "high",
+  "cwe": null,
+  "owasp": null
+}

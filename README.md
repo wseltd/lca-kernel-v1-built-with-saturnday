@@ -51,6 +51,21 @@ Geometry-first, stateless service that turns STEP assemblies into partial cradle
 - No dynamic dataset fetching; density and emission-factor tables are static files.
 - No manufacturing energy, assembly, transport, use-phase, or end-of-life modeling beyond scope noted above.
 
+## Non-Goals
+
+- Full life-cycle assessment (manufacturing, transport, use-phase, end-of-life).
+- DPP, JSON-LD, or ILCD output formats.
+- ARM or multi-architecture builds.
+- Dynamic emission-factor dataset fetching or auto-updating.
+- SBOM generation or CI-based publishing.
+
+## Trade-Offs
+
+- **Static factor tables over live data** — simplifies deployment and reproducibility at the cost of requiring manual table updates.
+- **Geometry-derived mass as authoritative** — BOM masses are carried for QA comparison only; avoids conflicting mass sources but means BOM-only workflows are not supported.
+- **Stock conda pythonocc-core** — avoids a custom OCC build but limits performance (no GPU tessellation) and locks to x86_64.
+- **Partial boundary only** — keeps the calculation tractable and auditable but under-reports total footprint.
+
 ## Installation (conda env `lca-v2`)
 ```bash
 conda create -n lca-v2 python=3.11 -c conda-forge pythonocc-core occt
@@ -93,3 +108,11 @@ docker compose up
   ```bash
   python compute_pcf_cli.py nasa_rocket.step --bom data/example_bom.csv --units inch
   ```
+
+## Contributing
+
+Open an issue or pull request on this repository. All contributions must pass governance checks (`saturnday governance --repo . --staged`) before merge.
+
+## License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.

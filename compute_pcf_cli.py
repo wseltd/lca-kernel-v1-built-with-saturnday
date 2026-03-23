@@ -17,13 +17,13 @@ import json
 import os
 import sys
 import tempfile
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 
 try:
     from OCC.Core.STEPControl import STEPControl_Reader
     from OCC.Core.IFSelect import IFSelect_RetDone
-    from OCC.Core.BRepGProp import brepgprop_VolumeProperties
+    from OCC.Core.BRepGProp import brepgprop
     from OCC.Core.GProp import GProp_GProps
 
     _occ_available = True
@@ -40,7 +40,7 @@ def compute_pcf(
     units: str = "mm",
 ) -> dict:
     """Compute the product carbon footprint (PCF) for a STEP file."""
-    timestamp = datetime.utcnow().isoformat() + "Z"
+    timestamp = datetime.now(tz=timezone.utc).isoformat() + "Z"
 
     if not _occ_available:
         calculation_context = {
@@ -114,7 +114,7 @@ def compute_pcf(
         part_id = str(idx)
         shape = reader.Shape(idx)
         props = GProp_GProps()
-        brepgprop_VolumeProperties(shape, props)
+        brepgprop.VolumeProperties(shape, props)
 
         vol_native = props.Mass()
         volume_m3 = vol_native * (length_scale ** 3)
@@ -124,9 +124,7 @@ def compute_pcf(
 
         if material not in densities:
             material = "Steel"
-        density_entry = densities.get(material) or {"rho": 0.0, "source": "unknown"}
-        rho = density_entry.get("rho", 0.0)
-        rho_src = density_entry.get("source", "unknown")
+        rho, rho_src = densities.get(material, (0.0, "unknown"))
 
         info = factors.get(material, {})
         factor = info.get("factor", 0.0)
@@ -225,7 +223,7 @@ def compute_pcf(
     return result
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description="Compute PCF from a STEP file.")
     parser.add_argument("step_path", help="Path to the STEP file")
     parser.add_argument(

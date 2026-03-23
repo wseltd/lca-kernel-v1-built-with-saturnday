@@ -1,0 +1,20 @@
+{
+  "name": "dead_code",
+  "status": "FAIL",
+  "severity": "error",
+  "findings": [
+    {
+      "file": "app/main.py",
+      "line": 209,
+      "kind": "dead_code",
+      "detail": "Function 'pcf_endpoint' is defined but never referenced in any project file"
+    }
+  ],
+  "files_checked": [],
+  "elapsed_s": 0.0,
+  "error": null,
+  "rule_id": null,
+  "confidence": "high",
+  "cwe": null,
+  "owasp": null
+}

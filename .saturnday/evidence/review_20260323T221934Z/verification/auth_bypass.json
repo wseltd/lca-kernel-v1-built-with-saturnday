@@ -1,0 +1,25 @@
+{
+  "name": "auth_bypass",
+  "status": "FAIL",
+  "severity": "error",
+  "findings": [
+    {
+      "rule_id": "SEC-002",
+      "file": "build/lib/app/main.py",
+      "line": 186,
+      "kind": "route_no_auth",
+      "detail": "Route '/pcf' has no authentication decorator or Depends() auth.",
+      "remediation": "Add @login_required, @jwt_required, Depends(get_current_user), or equivalent auth middleware.",
+      "confidence": "medium",
+      "cwe": "CWE-284",
+      "owasp": "A01:2021"
+    }
+  ],
+  "files_checked": [],
+  "elapsed_s": 0.0,
+  "error": null,
+  "rule_id": null,
+  "confidence": "high",
+  "cwe": null,
+  "owasp": null
+}

@@ -1,0 +1,5 @@
+{
+  "Steel": { "rho": 7850, "source": "ASM Handbook" },
+  "Aluminium": { "rho": 2710, "source": "ASM Handbook" },
+  "Generic": { "rho": 1000, "source": "Placeholder" }
+}

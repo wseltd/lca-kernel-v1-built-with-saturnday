@@ -11,14 +11,16 @@ Prints both mm and metres.
 
 import os
 import sys
+from typing import Tuple
 
 from OCC.Core.STEPControl import STEPControl_Reader
 from OCC.Core.IFSelect import IFSelect_RetDone
 from OCC.Core.Bnd import Bnd_Box
 from OCC.Core.BRepBndLib import brepbndlib_Add
+from OCC.Core.TopoDS import TopoDS_Shape
 
 
-def load_shape(step_path: str):
+def load_shape(step_path: str) -> TopoDS_Shape:
     reader = STEPControl_Reader()
     status = reader.ReadFile(step_path)
     if status != IFSelect_RetDone:
@@ -29,7 +31,7 @@ def load_shape(step_path: str):
     return shape
 
 
-def compute_bbox(shape):
+def compute_bbox(shape: TopoDS_Shape) -> Tuple[float, float, float, float, float, float]:
     bbox = Bnd_Box()
     # Add shape to bounding box using triangulation
     # brepbndlib_Add(shape, bbox, use_mesh=True)
@@ -38,7 +40,7 @@ def compute_bbox(shape):
     return xmin, ymin, zmin, xmax, ymax, zmax
 
 
-def main():
+def main() -> None:
     if len(sys.argv) < 2:
         print("Usage: python bbox_step.py <step_file>")
         sys.exit(1)

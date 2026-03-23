@@ -1,0 +1,3 @@
+#!/bin/sh
+# Saturnday: generate governed plan
+saturnday plan --brief "$1" --repo . --backend codex-cli

@@ -1,0 +1,40 @@
+{
+  "disposition": "FAIL",
+  "reasons": [
+    {
+      "check": "placeholders",
+      "status": "FAIL",
+      "severity": "warning",
+      "finding_count": 1
+    },
+    {
+      "check": "blast_radius",
+      "status": "FAIL",
+      "severity": "error",
+      "finding_count": 1
+    },
+    {
+      "check": "code_quality",
+      "status": "FAIL",
+      "severity": "warning",
+      "finding_count": 4
+    },
+    {
+      "check": "module_conflicts",
+      "status": "FAIL",
+      "severity": "warning",
+      "finding_count": 5
+    },
+    {
+      "check": "auth_bypass",
+      "status": "FAIL",
+      "severity": "error",
+      "finding_count": 1
+    }
+  ],
+  "check_count": 47,
+  "pass_count": 42,
+  "fail_count": 5,
+  "warn_count": 0,
+  "skip_count": 0
+}

@@ -1,0 +1,59 @@
+{
+  "name": "module_conflicts",
+  "status": "FAIL",
+  "severity": "warning",
+  "findings": [
+    {
+      "kind": "duplicate_module",
+      "module": "bom_mapper",
+      "files": [
+        "app/bom_mapper.py",
+        "build/lib/app/bom_mapper.py"
+      ],
+      "detail": "Module 'bom_mapper' exists in multiple directories: ['app/bom_mapper.py', 'build/lib/app/bom_mapper.py']"
+    },
+    {
+      "kind": "duplicate_module",
+      "module": "factor_mapper",
+      "files": [
+        "app/factor_mapper.py",
+        "build/lib/app/factor_mapper.py"
+      ],
+      "detail": "Module 'factor_mapper' exists in multiple directories: ['app/factor_mapper.py', 'build/lib/app/factor_mapper.py']"
+    },
+    {
+      "kind": "duplicate_module",
+      "module": "main",
+      "files": [
+        "app/main.py",
+        "build/lib/app/main.py"
+      ],
+      "detail": "Module 'main' exists in multiple directories: ['app/main.py', 'build/lib/app/main.py']"
+    },
+    {
+      "kind": "duplicate_module",
+      "module": "compute_pcf_cli",
+      "files": [
+        "build/lib/compute_pcf_cli.py",
+        "compute_pcf_cli.py"
+      ],
+      "detail": "Module 'compute_pcf_cli' exists in multiple directories: ['build/lib/compute_pcf_cli.py', 'compute_pcf_cli.py']"
+    },
+    {
+      "kind": "duplicate_module",
+      "module": "lca_agent_120b",
+      "files": [
+        "build/lib/lca_agent_120b.py",
+        "lca_agent_120b.py"
+      ],
+      "detail": "Module 'lca_agent_120b' exists in multiple directories: ['build/lib/lca_agent_120b.py', 'lca_agent_120b.py']"
+    }
+  ],
+  "files_checked": [],
+  "elapsed_s": 0.0,
+  "error": null,
+  "rule_id": null,
+  "confidence": "high",
+  "cwe": null,
+  "owasp": null
+}

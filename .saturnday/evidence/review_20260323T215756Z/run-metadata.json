@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "review_20260323T215756Z",
+  "mode": "review",
+  "repo_path": "/home/onur/projects/lca-kernel",
+  "diff_range": null,
+  "saturnday_version": "0.3.7",
+  "created_utc": "2026-03-23T21:57:56Z",
+  "ended_utc": "2026-03-23T21:58:07Z",
+  "policy_path": null,
+  "model_used": null,
+  "plan_file": null
+}

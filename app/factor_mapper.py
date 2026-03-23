@@ -30,11 +30,30 @@ from __future__ import annotations
 
 import csv
 import json
-from importlib import resources
 from pathlib import Path
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, Tuple
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
+
+
+def load_densities() -> Dict[str, Tuple[float, str]]:
+    """Load material densities from densities.json.
+
+    Returns a mapping: material_name -> (density_kg_m3, source).
+    """
+    densities_path = DATA_DIR / "densities.json"
+    if not densities_path.is_file():
+        return {}
+
+    with densities_path.open(encoding="utf-8") as f:
+        raw = json.load(f)
+
+    result: Dict[str, Tuple[float, str]] = {}
+    for material, entry in raw.items():
+        rho = float(entry.get("rho", 0.0))
+        source = entry.get("source", "unknown")
+        result[material] = (rho, source)
+    return result
 
 
 def _load_raw_factors() -> Dict[str, list[Dict[str, Any]]]:
@@ -115,23 +134,3 @@ def load_factors(region: Optional[str] = None) -> Dict[str, Dict[str, Any]]:
         result[material] = chosen
 
     return result
-
-
-def load_densities() -> Dict[str, Dict[str, Any]]:
-    """Load material densities from the package densities.json."""
-    densities_path = resources.files(__package__) / "densities.json"
-
-    with densities_path.open(encoding="utf-8") as f:
-        raw = json.load(f)
-
-    densities: Dict[str, Dict[str, Any]] = {}
-    for material, rec in raw.items():
-        if not material:
-            continue
-
-        densities[material] = {
-            "rho": float(rec["rho"]),
-            "source": str(rec["source"]),
-        }
-
-    return densities

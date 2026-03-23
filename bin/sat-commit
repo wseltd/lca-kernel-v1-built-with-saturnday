@@ -1,0 +1,3 @@
+#!/bin/sh
+# Saturnday: governed commit (checks staged changes first)
+saturnday governance --repo . --staged && git commit "$@"

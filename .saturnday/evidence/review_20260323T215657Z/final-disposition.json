@@ -1,0 +1,34 @@
+{
+  "disposition": "FAIL",
+  "reasons": [
+    {
+      "check": "license",
+      "status": "FAIL",
+      "severity": "error",
+      "finding_count": 1
+    },
+    {
+      "check": "readme",
+      "status": "FAIL",
+      "severity": "error",
+      "finding_count": 2
+    },
+    {
+      "check": "dead_code",
+      "status": "FAIL",
+      "severity": "error",
+      "finding_count": 1
+    },
+    {
+      "check": "python_version_compat",
+      "status": "FAIL",
+      "severity": "error",
+      "finding_count": 1
+    }
+  ],
+  "check_count": 47,
+  "pass_count": 43,
+  "fail_count": 4,
+  "warn_count": 0,
+  "skip_count": 0
+}

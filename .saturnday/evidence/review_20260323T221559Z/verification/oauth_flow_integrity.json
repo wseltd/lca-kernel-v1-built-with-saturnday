@@ -1,0 +1,13 @@
+{
+  "name": "oauth_flow_integrity",
+  "status": "PASS",
+  "severity": "error",
+  "findings": [],
+  "files_checked": [],
+  "elapsed_s": 0.0,
+  "error": null,
+  "rule_id": null,
+  "confidence": "high",
+  "cwe": null,
+  "owasp": null
+}

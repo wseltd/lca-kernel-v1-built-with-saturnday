@@ -1,0 +1,5 @@
+{
+  "Steel":         { "rho": 7850, "source": "CRC Handbook, 99th ed., p. 456" },
+  "Aluminium":     { "rho": 2700, "source": "ASM Metals Handbook Vol 2, p. 123" },
+  "Polypropylene": { "rho":  900, "source": "Manufacturer Spec Sheet" }
+}

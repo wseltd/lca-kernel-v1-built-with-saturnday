@@ -1,0 +1,111 @@
+{
+  "tickets": [
+    {
+      "ticket_id": "REPAIR-001",
+      "title": "Fix placeholders in lca_agent_120b.py",
+      "severity": "warning",
+      "file_path": "lca_agent_120b.py",
+      "line": 40,
+      "finding_kind": "placeholders",
+      "evidence": [
+        "lca_agent_120b.py:40:         ..."
+      ],
+      "remediation": null,
+      "group_key": "lca_agent_120b.py:placeholders"
+    },
+    {
+      "ticket_id": "REPAIR-002",
+      "title": "Fix missing_type_hint in app/main.py",
+      "severity": "warning",
+      "file_path": "app/main.py",
+      "line": 192,
+      "finding_kind": "missing_type_hint",
+      "evidence": [
+        "app/main.py:192: code_quality"
+      ],
+      "remediation": null,
+      "group_key": "app/main.py:missing_type_hint"
+    },
+    {
+      "ticket_id": "REPAIR-003",
+      "title": "Fix deprecated_utcnow in app/main.py",
+      "severity": "warning",
+      "file_path": "app/main.py",
+      "line": 60,
+      "finding_kind": "deprecated_utcnow",
+      "evidence": [
+        "app/main.py:60: code_quality"
+      ],
+      "remediation": null,
+      "group_key": "app/main.py:deprecated_utcnow"
+    },
+    {
+      "ticket_id": "REPAIR-004",
+      "title": "Fix missing_type_hint in bbox_step.py",
+      "severity": "warning",
+      "file_path": "bbox_step.py",
+      "line": 21,
+      "finding_kind": "missing_type_hint",
+      "evidence": [
+        "bbox_step.py:21: code_quality",
+        "bbox_step.py:32: code_quality",
+        "bbox_step.py:32: code_quality",
+        "bbox_step.py:41: code_quality"
+      ],
+      "remediation": null,
+      "group_key": "bbox_step.py:missing_type_hint"
+    },
+    {
+      "ticket_id": "REPAIR-005",
+      "title": "Fix missing_type_hint in compute_pcf_cli.py",
+      "severity": "warning",
+      "file_path": "compute_pcf_cli.py",
+      "line": 226,
+      "finding_kind": "missing_type_hint",
+      "evidence": [
+        "compute_pcf_cli.py:226: code_quality"
+      ],
+      "remediation": null,
+      "group_key": "compute_pcf_cli.py:missing_type_hint"
+    },
+    {
+      "ticket_id": "REPAIR-006",
+      "title": "Fix deprecated_utcnow in compute_pcf_cli.py",
+      "severity": "warning",
+      "file_path": "compute_pcf_cli.py",
+      "line": 43,
+      "finding_kind": "deprecated_utcnow",
+      "evidence": [
+        "compute_pcf_cli.py:43: code_quality"
+      ],
+      "remediation": null,
+      "group_key": "compute_pcf_cli.py:deprecated_utcnow"
+    },
+    {
+      "ticket_id": "REPAIR-007",
+      "title": "Fix route_no_auth in app/main.py",
+      "severity": "error",
+      "file_path": "app/main.py",
+      "line": 192,
+      "finding_kind": "route_no_auth",
+      "evidence": [
+        "app/main.py:192: auth_bypass"
+      ],
+      "remediation": "Add @login_required, @jwt_required, Depends(get_current_user), or equivalent auth middleware.",
+      "group_key": "app/main.py:route_no_auth"
+    },
+    {
+      "ticket_id": "REPAIR-008",
+      "title": "Fix api_not_found in compute_pcf_cli.py",
+      "severity": "error",
+      "file_path": "compute_pcf_cli.py",
+      "line": 33,
+      "finding_kind": "api_not_found",
+      "evidence": [
+        "compute_pcf_cli.py:33: api_version_check"
+      ],
+      "remediation": null,
+      "group_key": "compute_pcf_cli.py:api_not_found"
+    }
+  ]
+}

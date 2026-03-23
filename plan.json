@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "project_id": "add-health-endpoint",
+  "notes": "FastAPI app lives in app/main.py. The app object is defined at line 30 with version='0.2.0'. pyproject.toml version is '2.1.0'. datetime and timezone are already imported at line 3. No existing test directory — tests/ must be created. Use app.version to source the version field in the health response. The endpoint must be unauthenticated (no Depends(get_current_user)).",
+  "mode": "generation",
+  "definition_of_done": ["all_tickets_passed"],
+  "stop_conditions": [],
+  "max_project_tickets": null,
+  "phases": [
+    {
+      "phase_id": "phase-1",
+      "name": "Implement health endpoint",
+      "ticket_ids": ["T001"]
+    },
+    {
+      "phase_id": "phase-2",
+      "name": "Test health endpoint",
+      "ticket_ids": ["T002"]
+    }
+  ],
+  "tickets": [
+    {
+      "ticket_id": "T001",
+      "goal": "Add a GET /health endpoint to app/main.py that returns a JSON object with three fields: `status` (string \"ok\"), `version` (string from `app.version`), and `timestamp` (current UTC time in ISO 8601 format). The endpoint must not require authentication. Use the existing datetime/timezone imports already at line 3. Place the endpoint definition after the `app = FastAPI(...)` block (after line 37) and before the `compute_pcf_from_paths` function.",
+      "verify_cmd": "python -c \"from app.main import app; from fastapi.testclient import TestClient; c=TestClient(app); r=c.get('/health'); assert r.status_code==200; d=r.json(); assert d['status']=='ok'; assert d['version']=='0.2.0'; assert 'timestamp' in d; print('PASS')\"",
+      "acceptance_criteria": [
+        "GET /health returns HTTP 200",
+        "Response JSON contains `status` field with value \"ok\"",
+        "Response JSON contains `version` field matching app.version (currently \"0.2.0\")",
+        "Response JSON contains `timestamp` field with a valid UTC ISO 8601 string",
+        "Endpoint does not require authentication (no Depends(get_current_user))"
+      ],
+      "out_of_scope": [
+        "Do not modify or remove existing endpoints",
+        "Do not add new dependencies",
+        "Do not change the app metadata (title, version, description)"
+      ],
+      "evidence_required": [
+        "GET /health route is registered in app.routes",
+        "Handler function returns dict with status, version, and timestamp keys"
+      ],
+      "failure_mode": "coder_error",
+      "if_blocked": "Verify FastAPI app object is importable from app.main and that datetime/timezone imports exist at line 3",
+      "dependencies": [],
+      "scope": {
+        "allowed_globs": ["app/main.py"],
+        "forbidden_globs": ["*.lock"],
+        "budgets": {
+          "max_files_changed": 1,
+          "max_total_diff_lines": 20,
+          "max_per_file_diff_lines": 20
+        }
+      }
+    },
+    {
+      "ticket_id": "T002",
+      "goal": "Create tests/__init__.py (empty) and tests/test_health.py with pytest tests using FastAPI's TestClient to exercise the GET /health endpoint. Tests must cover: (1) response status code is 200, (2) `status` field equals \"ok\", (3) `version` field equals app.version, (4) `timestamp` is a parseable ISO 8601 UTC datetime string, (5) endpoint is accessible without an Authorization header. Import the app object from app.main and wrap it with TestClient.",
+      "verify_cmd": "python -m pytest tests/test_health.py -v",
+      "acceptance_criteria": [
+        "tests/test_health.py exists and is importable",
+        "At least 3 test functions covering status, version, timestamp, and no-auth access",
+        "All tests pass with `pytest tests/test_health.py`",
+        "Tests use FastAPI TestClient, not live HTTP requests"
+      ],
+      "out_of_scope": [
+        "Do not test any endpoint other than /health",
+        "Do not modify app source code"
+      ],
+      "evidence_required": [
+        "tests/__init__.py file exists",
+        "tests/test_health.py file exists",
+        "pytest tests/test_health.py exits with code 0"
+      ],
+      "failure_mode": "coder_error",
+      "if_blocked": "Ensure httpx is available (required by TestClient: pip install httpx). Verify T001 /health endpoint is in place by importing app and checking routes.",
+      "dependencies": ["T001"],
+      "scope": {
+        "allowed_globs": ["tests/**"],
+        "forbidden_globs": ["*.lock", "app/**"],
+        "budgets": {
+          "max_files_changed": 2,
+          "max_total_diff_lines": 60,
+          "max_per_file_diff_lines": 50
+        }
+      }
+    }
+  ]
+}

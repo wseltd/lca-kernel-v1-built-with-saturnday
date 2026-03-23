@@ -1,0 +1,13 @@
+{
+  "name": "xss_check",
+  "status": "PASS",
+  "severity": "warning",
+  "findings": [],
+  "files_checked": [],
+  "elapsed_s": 0.0,
+  "error": null,
+  "rule_id": null,
+  "confidence": "high",
+  "cwe": null,
+  "owasp": null
+}

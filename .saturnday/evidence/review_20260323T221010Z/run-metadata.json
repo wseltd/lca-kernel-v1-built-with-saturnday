@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "review_20260323T221010Z",
+  "mode": "review",
+  "repo_path": "/home/onur/projects/lca-kernel",
+  "diff_range": null,
+  "saturnday_version": "0.3.7",
+  "created_utc": "2026-03-23T22:10:10Z",
+  "ended_utc": "2026-03-23T22:10:21Z",
+  "policy_path": "/home/onur/projects/lca-kernel/.saturnday-policy.yaml",
+  "model_used": null,
+  "plan_file": null
+}

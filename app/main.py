@@ -1,18 +1,30 @@
 import os
 import tempfile
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 
-from fastapi import FastAPI, UploadFile, File, Form
+from fastapi import Depends, FastAPI, HTTPException, UploadFile, File, Form
 from fastapi.responses import JSONResponse
-
-from OCC.Core.STEPControl import STEPControl_Reader
-from OCC.Core.IFSelect import IFSelect_RetDone
-from OCC.Core.BRepGProp import brepgprop_VolumeProperties
-from OCC.Core.GProp import GProp_GProps
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from .factor_mapper import load_densities, load_factors
 from .bom_mapper import load_bom, get_material, get_bom_mass
+
+_security = HTTPBearer()
+
+
+async def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(_security),
+) -> str:
+    """Validate the Bearer token and return the authenticated subject.
+
+    Replace the body of this function with real token verification
+    (e.g. JWT decode, DB lookup) before production use.
+    """
+    token = credentials.credentials
+    if not token:
+        raise HTTPException(status_code=401, detail="Missing bearer token")
+    return token  # stub: see docstring above
 
 
 app = FastAPI(
@@ -35,6 +47,17 @@ def compute_pcf_from_paths(
     Geometry is the quantitative backbone: STEP -> volume_m3.
     BOM, if provided, is a semantic and QA overlay (materials, optional masses).
     """
+    try:
+        from OCC.Core.STEPControl import STEPControl_Reader
+        from OCC.Core.IFSelect import IFSelect_RetDone
+        from OCC.Core.BRepGProp import brepgprop
+        from OCC.Core.GProp import GProp_GProps
+    except ImportError as exc:
+        raise ImportError(
+            "pythonocc-core is required for STEP geometry processing. "
+            "Install it with: pip install lca-kernel[cad]"
+        ) from exc
+
     densities = load_densities()
     factors = load_factors()
 
@@ -51,7 +74,7 @@ def compute_pcf_from_paths(
 
     reader.TransferRoots()
     parts = []
-    timestamp = datetime.utcnow().isoformat() + "Z"
+    timestamp = datetime.now(tz=timezone.utc).isoformat() + "Z"
 
     # Length-scale mapping to metres.
     length_scale_map = {
@@ -72,7 +95,7 @@ def compute_pcf_from_paths(
         part_id = str(idx)
         shape = reader.Shape(idx)
         props = GProp_GProps()
-        brepgprop_VolumeProperties(shape, props)
+        brepgprop.VolumeProperties(shape, props)
 
         # Geometry -> volume in m³.
         vol_native = props.Mass()
@@ -85,9 +108,7 @@ def compute_pcf_from_paths(
         # Densities and emission factors.
         if material not in densities:
             material = "Steel"
-        density_entry = densities.get(material) or {"rho": 0.0, "source": "unknown"}
-        rho = density_entry.get("rho", 0.0)
-        rho_src = density_entry.get("source", "unknown")
+        rho, rho_src = densities.get(material, (0.0, "unknown"))
 
         info = factors.get(material, {})
         factor = info.get("factor", 0.0)
@@ -189,7 +210,8 @@ async def pcf_endpoint(
     step_file: UploadFile = File(...),
     bom_file: Optional[UploadFile] = File(None),
     units: str = Form("mm"),
-):
+    _user: str = Depends(get_current_user),
+) -> JSONResponse:
     """PCF endpoint.
 
     Accepts:
